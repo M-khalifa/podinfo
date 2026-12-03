@@ -96,6 +96,7 @@ func urlToLabel(path string) string {
 // @Tags Kubernetes
 // @Produce plain
 // @Router /metrics [get]
+// @Router /metrics [head]
 // @Success 200 {string} string "metrics in the Prometheus text format"
 // @Failure 500 {string} string "gathering the metrics failed"
 func (p *prometheusMiddleware) metricsHandler() http.Handler {

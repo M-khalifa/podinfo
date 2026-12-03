@@ -13,7 +13,7 @@ import (
 
 // Chunked godoc
 // @Summary Chunked transfer encoding
-// @Description sends the response headers with transfer-encoding chunked, waits for the specified period, then sends the body
+// @Description sends the response headers with transfer-encoding chunked, waits for the specified period, then sends the body; /chunked without seconds waits a random period from 10 seconds to --http-server-timeout
 // @Tags HTTP API
 // @Produce json
 // @Param seconds path int true "seconds to wait for"

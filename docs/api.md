@@ -6,7 +6,7 @@
 * `GET /api/info` returns the runtime information as JSON, with the Kubernetes `node` when `--node-name` or `PODINFO_NODE_NAME` is set, polled by the web UI
 * `GET /api/pod` returns the runtime information, with the same `node`, the environment variables and the request headers of one pod, with secret values masked, polled by the web UI while its spec sheet is open
 * `GET /version` prints podinfo version and git commit hash
-* `GET /metrics` returns HTTP requests duration and Go runtime metrics
+* `GET/HEAD /metrics` returns HTTP requests duration and Go runtime metrics
 * `GET /healthz` used by Kubernetes liveness probe, also on the metrics port without the `--prefix`
 * `GET /readyz` used by Kubernetes readiness probe, also on the metrics port without the `--prefix`
 * `POST /readyz/enable` signals the Kubernetes LB that this instance is ready to receive traffic, also in the gRPC health of the `--grpc-service-name` service; it takes effect once the SPIFFE SVID is issued, and has none during shutdown or on the gRPC health with `--unhealthy`
@@ -16,7 +16,7 @@
 * `GET /fault_injection/status` returns the current fault injection state (`enabled` or `disabled`)
 * `GET/POST/PUT /status/{code}` returns the status code
 * `GET /panic` crashes the process with exit code 255
-* `POST /echo` and `POST /api/echo` echo the posted content with `202`, or with `--backend-url` call every backend and return the [call graph](#echo-call-graph) with `200`; without backends the content is logged at debug level
+* `POST/PUT /echo` and `POST/PUT /api/echo`, and any path below `/echo/` and `/api/echo/`, echo the posted content with `202`, or with `--backend-url` call every backend and return the [call graph](#echo-call-graph) with `200`; without backends the content is logged at debug level
 * `GET/POST /env` returns the environment variables as a JSON array, with secret values masked
 * `GET/POST /headers` returns a JSON with the request HTTP headers, with credential values masked, plus `X-Spiffe-Id` for SPIFFE mTLS clients
 * `GET /delay/{seconds}` waits for the specified period, which can exceed `--http-server-timeout`; more than 9223372036 seconds (the longest period a duration holds) returns `400`
@@ -31,7 +31,7 @@
 * `GET /store/{hash}` returns the content of the file /data/hash if it exists
 * `GET/HEAD /artifact` returns the files from `--artifact-path` (default `./kustomize`) as a tar.gz, with the sha256 digest in the `X-Artifact-Digest` header
 * `GET /ws/echo` echos content via websockets `podcli ws ws://localhost:9898/ws/echo`
-* `GET /chunked/{seconds}` uses `transfer-encoding` type `chunked` to give a partial response and then waits for the specified period, which can exceed `--http-server-timeout`; more than 9223372036 seconds returns `400` before any header is sent
+* `GET /chunked/{seconds}` uses `transfer-encoding` type `chunked` to give a partial response and then waits for the specified period, which can exceed `--http-server-timeout`; more than 9223372036 seconds returns `400` before any header is sent; `GET /chunked` waits a random period from 10 seconds to `--http-server-timeout`
 * `GET /swagger/` serves the Swagger UI
 * `GET/HEAD /swagger.json` returns the Swagger 2.0 spec, used for Linkerd service profiling and Gloo routes discovery
 
