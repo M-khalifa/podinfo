@@ -67,12 +67,16 @@ func TestMetricsPathLabel(t *testing.T) {
 		"/delay/0":    "delay",
 		"/chunked/0":  "chunked_wait_0_9",
 		"/store/abc":  "store",
-		"/api/echo/x": "api_echo",
 	} {
 		serve(srv, path, http.Header{})
 		if n, _ := durationHistogram(t, srv, label); n != 1 {
 			t.Errorf("%s: http_request_duration_seconds{path=%q} count %d, want 1", path, label, n)
 		}
+	}
+
+	srv.handler.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/api/echo/x", nil))
+	if n, _ := durationHistogram(t, srv, "api_echo"); n != 1 {
+		t.Errorf("/api/echo/x: http_request_duration_seconds{path=%q} count %d, want 1", "api_echo", n)
 	}
 }
 
@@ -211,12 +215,13 @@ func TestStandardMethod(t *testing.T) {
 
 func TestMetricsMethodLabel(t *testing.T) {
 	srv := newInstrumentedServer("/")
-	req := httptest.NewRequest("FOO", "/echo", nil)
+	srv.router.HandleFunc("/any", srv.echoHandler)
+	req := httptest.NewRequest("FOO", "/any", nil)
 	srv.handler.ServeHTTP(httptest.NewRecorder(), req)
-	if n := methodCount(t, srv, "other", "echo"); n != 1 {
-		t.Errorf(`http_request_duration_seconds{method="other",path="echo"} count %d, want 1`, n)
+	if n := methodCount(t, srv, "other", "any"); n != 1 {
+		t.Errorf(`http_request_duration_seconds{method="other",path="any"} count %d, want 1`, n)
 	}
-	if n := methodCount(t, srv, "FOO", "echo"); n != 0 {
+	if n := methodCount(t, srv, "FOO", "any"); n != 0 {
 		t.Errorf(`http_request_duration_seconds{method="FOO"} count %d, want 0`, n)
 	}
 }

@@ -768,6 +768,7 @@ func TestTrackMiddleware(t *testing.T) {
 	srv.config.Hostname = "podinfo-0"
 	srv.openCache(opts)
 	srv.setupHandler()
+	srv.router.HandleFunc("/brew", srv.echoHandler)
 	// A request answered by an injected fault is counted too.
 	faultInjection.Store(1)
 	t.Cleanup(func() { faultInjection.Store(0) })
@@ -777,7 +778,7 @@ func TestTrackMiddleware(t *testing.T) {
 		{"POST", "/echo"},
 		{"GET", "/cache/key1"},
 		{"GET", "/status/404"},
-		{"BREW", "/echo"},
+		{"BREW", "/brew"},
 		{"GET", "/healthz"},
 		{"GET", "/readyz"},
 		{"GET", "/metrics"},
@@ -800,7 +801,7 @@ func TestTrackMiddleware(t *testing.T) {
 	for _, field := range got {
 		counts[field] = m.HGet("requests:podinfo-0", field)
 	}
-	want := map[string]string{"POST /echo": "3", "GET /cache/{key}": "1", "GET /status/{code}": "1", "HTTP /echo": "1"}
+	want := map[string]string{"POST /echo": "3", "GET /cache/{key}": "1", "GET /status/{code}": "1", "HTTP /brew": "1"}
 	if !reflect.DeepEqual(counts, want) {
 		t.Errorf("request counts %v, want %v", counts, want)
 	}
@@ -816,7 +817,7 @@ func TestTrackMiddleware(t *testing.T) {
 			parents[servers[s.Parent.SpanID()]]++
 		}
 	}
-	wantParents := map[string]int{"POST /echo": 3, "GET /cache/{key}": 1, "GET /status/{code}": 1, "HTTP /echo": 1}
+	wantParents := map[string]int{"POST /echo": 3, "GET /cache/{key}": 1, "GET /status/{code}": 1, "HTTP /brew": 1}
 	if !reflect.DeepEqual(parents, wantParents) {
 		t.Errorf("tracking spans per server span %v, want %v", parents, wantParents)
 	}

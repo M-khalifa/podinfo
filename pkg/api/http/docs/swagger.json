@@ -85,8 +85,110 @@
             }
         },
         "/api/echo": {
+            "put": {
+                "description": "echos the posted content, or when backend URLs are set posts it to each backend and returns the calls made by every service below this one; POST and PUT are accepted, and so is any path below /echo/ and /api/echo/",
+                "consumes": [
+                    "application/json",
+                    "text/plain",
+                    "application/octet-stream"
+                ],
+                "produces": [
+                    "application/octet-stream",
+                    "application/json"
+                ],
+                "tags": [
+                    "HTTP API"
+                ],
+                "summary": "Echo",
+                "parameters": [
+                    {
+                        "description": "content to echo",
+                        "name": "payload",
+                        "in": "body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "type": "integer",
+                        "description": "depth of the call from the first echo service, at 10 or more the backends are not called",
+                        "name": "X-Echo-Depth",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "the posted content and the call to each backend",
+                        "schema": {
+                            "$ref": "#/definitions/http.EchoResponse"
+                        },
+                        "headers": {
+                            "X-Color": {
+                                "type": "string",
+                                "description": "value of --ui-color"
+                            },
+                            "X-Hostname": {
+                                "type": "string",
+                                "description": "pod that answered"
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "the posted content, without backends",
+                        "schema": {
+                            "type": "file"
+                        },
+                        "headers": {
+                            "X-Color": {
+                                "type": "string",
+                                "description": "value of --ui-color"
+                            },
+                            "X-Hostname": {
+                                "type": "string",
+                                "description": "pod that answered"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "invalid request body",
+                        "schema": {
+                            "$ref": "#/definitions/http.ErrorMessage"
+                        },
+                        "headers": {
+                            "X-Hostname": {
+                                "type": "string",
+                                "description": "pod that answered"
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "request body too large",
+                        "schema": {
+                            "$ref": "#/definitions/http.ErrorMessage"
+                        },
+                        "headers": {
+                            "X-Hostname": {
+                                "type": "string",
+                                "description": "pod that answered"
+                            }
+                        }
+                    },
+                    "499": {
+                        "description": "client closed request",
+                        "schema": {
+                            "$ref": "#/definitions/http.ErrorMessage"
+                        },
+                        "headers": {
+                            "X-Hostname": {
+                                "type": "string",
+                                "description": "pod that answered"
+                            }
+                        }
+                    }
+                }
+            },
             "post": {
-                "description": "echos the posted content, or when backend URLs are set posts it to each backend and returns the calls made by every service below this one",
+                "description": "echos the posted content, or when backend URLs are set posts it to each backend and returns the calls made by every service below this one; POST and PUT are accepted, and so is any path below /echo/ and /api/echo/",
                 "consumes": [
                     "application/json",
                     "text/plain",
@@ -533,7 +635,7 @@
         },
         "/chunked/{seconds}": {
             "get": {
-                "description": "sends the response headers with transfer-encoding chunked, waits for the specified period, then sends the body",
+                "description": "sends the response headers with transfer-encoding chunked, waits for the specified period, then sends the body; /chunked without seconds waits a random period from 10 seconds to --http-server-timeout",
                 "produces": [
                     "application/json"
                 ],
@@ -655,8 +757,110 @@
             }
         },
         "/echo": {
+            "put": {
+                "description": "echos the posted content, or when backend URLs are set posts it to each backend and returns the calls made by every service below this one; POST and PUT are accepted, and so is any path below /echo/ and /api/echo/",
+                "consumes": [
+                    "application/json",
+                    "text/plain",
+                    "application/octet-stream"
+                ],
+                "produces": [
+                    "application/octet-stream",
+                    "application/json"
+                ],
+                "tags": [
+                    "HTTP API"
+                ],
+                "summary": "Echo",
+                "parameters": [
+                    {
+                        "description": "content to echo",
+                        "name": "payload",
+                        "in": "body",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "type": "integer",
+                        "description": "depth of the call from the first echo service, at 10 or more the backends are not called",
+                        "name": "X-Echo-Depth",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "the posted content and the call to each backend",
+                        "schema": {
+                            "$ref": "#/definitions/http.EchoResponse"
+                        },
+                        "headers": {
+                            "X-Color": {
+                                "type": "string",
+                                "description": "value of --ui-color"
+                            },
+                            "X-Hostname": {
+                                "type": "string",
+                                "description": "pod that answered"
+                            }
+                        }
+                    },
+                    "202": {
+                        "description": "the posted content, without backends",
+                        "schema": {
+                            "type": "file"
+                        },
+                        "headers": {
+                            "X-Color": {
+                                "type": "string",
+                                "description": "value of --ui-color"
+                            },
+                            "X-Hostname": {
+                                "type": "string",
+                                "description": "pod that answered"
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "invalid request body",
+                        "schema": {
+                            "$ref": "#/definitions/http.ErrorMessage"
+                        },
+                        "headers": {
+                            "X-Hostname": {
+                                "type": "string",
+                                "description": "pod that answered"
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "request body too large",
+                        "schema": {
+                            "$ref": "#/definitions/http.ErrorMessage"
+                        },
+                        "headers": {
+                            "X-Hostname": {
+                                "type": "string",
+                                "description": "pod that answered"
+                            }
+                        }
+                    },
+                    "499": {
+                        "description": "client closed request",
+                        "schema": {
+                            "$ref": "#/definitions/http.ErrorMessage"
+                        },
+                        "headers": {
+                            "X-Hostname": {
+                                "type": "string",
+                                "description": "pod that answered"
+                            }
+                        }
+                    }
+                }
+            },
             "post": {
-                "description": "echos the posted content, or when backend URLs are set posts it to each backend and returns the calls made by every service below this one",
+                "description": "echos the posted content, or when backend URLs are set posts it to each backend and returns the calls made by every service below this one; POST and PUT are accepted, and so is any path below /echo/ and /api/echo/",
                 "consumes": [
                     "application/json",
                     "text/plain",
@@ -948,6 +1152,30 @@
         },
         "/metrics": {
             "get": {
+                "description": "returns HTTP requests duration and Go runtime metrics",
+                "produces": [
+                    "text/plain"
+                ],
+                "tags": [
+                    "Kubernetes"
+                ],
+                "summary": "Prometheus metrics",
+                "responses": {
+                    "200": {
+                        "description": "metrics in the Prometheus text format",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    "500": {
+                        "description": "gathering the metrics failed",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                }
+            },
+            "head": {
                 "description": "returns HTTP requests duration and Go runtime metrics",
                 "produces": [
                     "text/plain"
@@ -1293,6 +1521,120 @@
                         "description": "reading file failed",
                         "schema": {
                             "$ref": "#/definitions/http.ErrorMessage"
+                        }
+                    }
+                }
+            }
+        },
+        "/swagger.json": {
+            "get": {
+                "description": "returns the Swagger 2.0 spec of the HTTP API, used for Linkerd service profiles and Gloo route discovery",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "HTTP API"
+                ],
+                "summary": "Swagger spec",
+                "responses": {
+                    "200": {
+                        "description": "the Swagger 2.0 spec",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "head": {
+                "description": "returns the Swagger 2.0 spec of the HTTP API, used for Linkerd service profiles and Gloo route discovery",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "HTTP API"
+                ],
+                "summary": "Swagger spec",
+                "responses": {
+                    "200": {
+                        "description": "the Swagger 2.0 spec",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            }
+        },
+        "/swagger/": {
+            "get": {
+                "description": "serves the Swagger UI, /swagger redirects to /swagger/",
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "HTTP API"
+                ],
+                "summary": "Swagger UI",
+                "responses": {
+                    "200": {
+                        "description": "the Swagger UI page and its assets",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
+            },
+            "head": {
+                "description": "serves the Swagger UI, /swagger redirects to /swagger/",
+                "produces": [
+                    "text/html"
+                ],
+                "tags": [
+                    "HTTP API"
+                ],
+                "summary": "Swagger UI",
+                "responses": {
+                    "200": {
+                        "description": "the Swagger UI page and its assets",
+                        "schema": {
+                            "type": "file"
+                        }
+                    }
+                }
+            }
+        },
+        "/swagger/doc.json": {
+            "get": {
+                "description": "returns the Swagger 2.0 spec of the HTTP API, used for Linkerd service profiles and Gloo route discovery",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "HTTP API"
+                ],
+                "summary": "Swagger spec",
+                "responses": {
+                    "200": {
+                        "description": "the Swagger 2.0 spec",
+                        "schema": {
+                            "type": "object"
+                        }
+                    }
+                }
+            },
+            "head": {
+                "description": "returns the Swagger 2.0 spec of the HTTP API, used for Linkerd service profiles and Gloo route discovery",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "HTTP API"
+                ],
+                "summary": "Swagger spec",
+                "responses": {
+                    "200": {
+                        "description": "the Swagger 2.0 spec",
+                        "schema": {
+                            "type": "object"
                         }
                     }
                 }

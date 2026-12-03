@@ -64,14 +64,16 @@ const (
 
 // Echo godoc
 // @Summary Echo
-// @Description echos the posted content, or when backend URLs are set posts it to each backend and returns the calls made by every service below this one
+// @Description echos the posted content, or when backend URLs are set posts it to each backend and returns the calls made by every service below this one; POST and PUT are accepted, and so is any path below /echo/ and /api/echo/
 // @Tags HTTP API
 // @Accept json,plain,octet-stream
 // @Produce octet-stream,json
 // @Param payload body string false "content to echo"
 // @Param X-Echo-Depth header integer false "depth of the call from the first echo service, at 10 or more the backends are not called"
 // @Router /echo [post]
+// @Router /echo [put]
 // @Router /api/echo [post]
+// @Router /api/echo [put]
 // @Success 202 {file} file "the posted content, without backends"
 // @Success 200 {object} http.EchoResponse "the posted content and the call to each backend"
 // @Failure 400 {object} http.ErrorMessage "invalid request body"
