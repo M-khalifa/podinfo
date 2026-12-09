@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path"
 	"path/filepath"
@@ -24,6 +25,7 @@ import (
 
 	"github.com/stefanprodan/podinfo/pkg/api/grpc"
 	"github.com/stefanprodan/podinfo/pkg/api/http"
+	"github.com/stefanprodan/podinfo/pkg/api/limits"
 	"github.com/stefanprodan/podinfo/pkg/keypair"
 	"github.com/stefanprodan/podinfo/pkg/signals"
 	"github.com/stefanprodan/podinfo/pkg/store"
@@ -339,8 +341,16 @@ func validateRandomDelay(logger *zap.Logger) {
 	if viper.GetInt("random-delay-max") < viper.GetInt("random-delay-min") {
 		logger.Panic("`--random-delay-max` should be greater than `--random-delay-min`")
 	}
-	if unit := viper.GetString("random-delay-unit"); unit != "s" && unit != "ms" {
+	unit := viper.GetString("random-delay-unit")
+	if unit != "s" && unit != "ms" {
 		logger.Panic("`random-delay-unit` accepted values are: s|ms")
+	}
+	maxDelay := limits.MaxDelaySeconds
+	if unit == "ms" {
+		maxDelay = math.MaxInt64 / int64(time.Millisecond)
+	}
+	if int64(viper.GetInt("random-delay-max")) > maxDelay {
+		logger.Panic("`--random-delay-max` overflows a duration", zap.Int64("max", maxDelay), zap.String("unit", unit))
 	}
 }
 

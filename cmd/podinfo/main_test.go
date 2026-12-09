@@ -184,6 +184,21 @@ func TestGRPCTLSRequiresPort(t *testing.T) {
 	}
 }
 
+func TestRandomDelayMaxOverflow(t *testing.T) {
+	for _, args := range [][]string{
+		{"--random-delay-max=9223372037"},
+		{"--random-delay-unit=ms", "--random-delay-max=9223372036855"},
+	} {
+		out, err := runMain(t, nil, args...)
+		if err == nil {
+			t.Errorf("%v: podinfo started, want a startup failure", args)
+		}
+		if want := "`--random-delay-max` overflows a duration"; !strings.Contains(out, want) {
+			t.Errorf("%v: got output %q, want %q", args, out, want)
+		}
+	}
+}
+
 func TestJWTKeyFileInvalid(t *testing.T) {
 	empty := filepath.Join(t.TempDir(), "empty")
 	if err := os.WriteFile(empty, nil, 0o600); err != nil {
