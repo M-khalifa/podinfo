@@ -48,11 +48,29 @@ func newSwaggerDocs(prefix string) (*swaggerDocs, error) {
 	return &swaggerDocs{spec: doc, ui: assets}, nil
 }
 
+// Swagger godoc
+// @Summary Swagger spec
+// @Description returns the Swagger 2.0 spec of the HTTP API, used for Linkerd service profiles and Gloo route discovery
+// @Tags HTTP API
+// @Produce json
+// @Router /swagger.json [get]
+// @Router /swagger.json [head]
+// @Router /swagger/doc.json [get]
+// @Router /swagger/doc.json [head]
+// @Success 200 {object} object "the Swagger 2.0 spec"
 func (s *Server) swaggerHandler(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	_, _ = w.Write(s.swagger.spec)
 }
 
+// SwaggerUI godoc
+// @Summary Swagger UI
+// @Description serves the Swagger UI, /swagger redirects to /swagger/
+// @Tags HTTP API
+// @Produce html
+// @Router /swagger/ [get]
+// @Router /swagger/ [head]
+// @Success 200 {file} file "the Swagger UI page and its assets"
 func (s *Server) swaggerUIHandler() http.Handler {
 	files := http.StripPrefix(s.prefixedPath("/swagger"), http.FileServerFS(s.swagger.ui))
 	index := s.prefixedPath("/swagger/index.html")

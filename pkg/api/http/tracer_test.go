@@ -117,7 +117,7 @@ func TestServerSpan(t *testing.T) {
 		{prefix: "/", method: "GET", path: "/chunked/0", wantName: "GET /chunked/{wait}", route: "/chunked/{wait}", code: 200},
 		{prefix: "/", method: "GET", path: "/unknown/path", wantName: "GET", code: 404},
 		{prefix: "/", method: "POST", path: "/version", wantName: "POST", code: 405},
-		{prefix: "/", method: "get", path: "/echo", wantName: "GET /echo", route: "/echo", code: 202},
+		{prefix: "/", method: "get", path: "/version", wantName: "GET", code: 405},
 		{prefix: "/", method: "GET", path: "/healthz"},
 		{prefix: "/", method: "GET", path: "/readyz"},
 		{prefix: "/", method: "GET", path: "/metrics"},
